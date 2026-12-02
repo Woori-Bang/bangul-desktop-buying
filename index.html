@@ -730,8 +730,9 @@ footer.foot-note p{margin:0 0 4px}
       window.scrollTo(0,0);
     });
   });
-  window.addEventListener("hashchange",show);
-  show();
+  function top0(){setTimeout(function(){window.scrollTo(0,0);},0);}
+  window.addEventListener("hashchange",function(){show();top0();});
+  show(); top0();
   var btns=document.querySelectorAll(".filter button");
   btns.forEach(function(b){
     b.addEventListener("click",function(){
