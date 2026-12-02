@@ -1,0 +1,746 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>방울 데스크탑 구매</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;700;800&display=swap">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)} img{max-width:100%} [hidden]{display:none!important}
+/* Layout: sticky title + tab bar, single column of sections; card grid for products, tables for comparisons */
+:root{
+  --bg:#f3f5f8; --surface:#ffffff; --fg:#141a24; --muted:#5b6577; --line:#dde2ea;
+  --accent:#2350c8; --accent-ink:#ffffff; --accent-soft:#e6ecfb;
+  --ok:#17784a; --ok-soft:#e3f3ea; --warn:#a35a00; --warn-soft:#fbefdc; --info:#2b5ea8; --info-soft:#e4edf9; --bad:#b4232c; --bad-soft:#fbe5e6;
+  --game:#7a3cc2; --game-soft:#efe6fa; --edit:#0f7c86; --edit-soft:#e0f3f4; --both:#2350c8; --both-soft:#e6ecfb;
+  --head:#0f1622; --head-fg:#eef2f8; --head-muted:#9aa6ba;
+  --f-body:"Noto Sans KR",system-ui,-apple-system,"Malgun Gothic",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0d1117; --surface:#161c26; --fg:#e8edf5; --muted:#98a3b6; --line:#273041;
+  --accent:#7d9cf5; --accent-ink:#0d1117; --accent-soft:#1d2a4a;
+  --ok:#5fcf93; --ok-soft:#163327; --warn:#f0b35c; --warn-soft:#3a2a12; --info:#8db5f0; --info-soft:#1a2a44; --bad:#f08a8f; --bad-soft:#3d1a1d;
+  --game:#c4a0f2; --game-soft:#2c1f40; --edit:#6fd0d8; --edit-soft:#14323a; --both:#7d9cf5; --both-soft:#1d2a4a;
+  --head:#070a0f; --head-fg:#eef2f8; --head-muted:#8b97ab; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0d1117; --surface:#161c26; --fg:#e8edf5; --muted:#98a3b6; --line:#273041;
+  --accent:#7d9cf5; --accent-ink:#0d1117; --accent-soft:#1d2a4a;
+  --ok:#5fcf93; --ok-soft:#163327; --warn:#f0b35c; --warn-soft:#3a2a12; --info:#8db5f0; --info-soft:#1a2a44; --bad:#f08a8f; --bad-soft:#3d1a1d;
+  --game:#c4a0f2; --game-soft:#2c1f40; --edit:#6fd0d8; --edit-soft:#14323a; --both:#7d9cf5; --both-soft:#1d2a4a;
+  --head:#070a0f; --head-fg:#eef2f8; --head-muted:#8b97ab; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.6;margin:0}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--head)}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--head);color:var(--head-fg);box-shadow:0 1px 0 rgba(0,0,0,.2)}
+.top .row{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-block:14px 8px}
+.top h1{margin:0;font-size:1.35rem;font-weight:800;letter-spacing:-.01em;text-wrap:balance}
+.top .stamp{font-family:var(--f-mono);font-size:.75rem;color:var(--head-muted)}
+nav.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+nav.tabs a{flex:0 0 auto;color:var(--head-muted);text-decoration:none;font-weight:600;font-size:.95rem;padding:10px 14px 12px;border-bottom:3px solid transparent;white-space:nowrap}
+nav.tabs a:hover{color:var(--head-fg)}
+nav.tabs a[aria-current="page"]{color:var(--head-fg);border-bottom-color:var(--accent)}
+nav.tabs a:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+main{padding-block:28px 48px}
+.view{display:flex;flex-direction:column;gap:22px}
+.intro{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px;align-items:end}
+.eyebrow{margin:0;font-size:.78rem;font-weight:700;letter-spacing:.06em;color:var(--accent)}
+.intro h2{margin:2px 0 6px;font-size:1.9rem;font-weight:800;letter-spacing:-.02em;text-wrap:balance}
+.lead{margin:0;color:var(--muted);max-width:62ch}
+.totals{margin:0;display:grid;gap:8px}
+.totals div{display:flex;justify-content:space-between;gap:12px;align-items:baseline;border-bottom:1px solid var(--line);padding-bottom:6px}
+.totals dt{color:var(--muted);font-size:.85rem}
+.totals dd{margin:0;font-family:var(--f-mono);font-variant-numeric:tabular-nums;font-weight:600}
+.totals .t-main dd{font-size:1.5rem;color:var(--accent);font-weight:700}
+h3.sec{margin:8px 0 0;font-size:1.05rem;font-weight:800}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.card[hidden]{display:none!important}
+.thumb{position:relative;background:#fff;aspect-ratio:16/10;display:flex;align-items:center;justify-content:center;border-bottom:1px solid var(--line);max-width:100%}
+.thumb img{max-height:100%;width:auto;height:100%;object-fit:contain;padding:10px}
+.thumb.sm{aspect-ratio:16/8}
+.noimg{display:flex;flex-direction:column;align-items:center;gap:2px;color:#6b7280;font-size:.85rem}
+.noimg small{font-size:.75rem;color:#8b93a1}
+.rank{position:absolute;left:10px;top:10px;min-width:32px;height:32px;padding:0 8px;border-radius:16px;background:var(--head);color:#fff;font-family:var(--f-mono);font-weight:700;font-size:.9rem;display:flex;align-items:center;justify-content:center}
+.body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:8px;flex:1;min-width:0}
+.meta{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
+.cat{font-size:.75rem;font-weight:700;letter-spacing:.04em;color:var(--muted)}
+.spec-line{font-family:var(--f-mono);font-size:.75rem;color:var(--muted)}
+.card h3{margin:0;font-size:1rem;font-weight:700;line-height:1.4}
+.desc{margin:0;font-size:.86rem;color:var(--fg)}
+.note{margin:0;font-size:.82rem;color:var(--muted)}
+.calc{margin:0;font-family:var(--f-mono);font-size:.78rem;color:var(--muted)}
+.advice{margin:0;font-size:.84rem;color:var(--muted)}
+.advice b{color:var(--fg);margin-right:4px}
+.foot{margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding-top:6px}
+.price{font-family:var(--f-mono);font-variant-numeric:tabular-nums;font-size:1.08rem}
+.links{display:flex;gap:6px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:4px;background:var(--accent);color:var(--accent-ink);text-decoration:none;font-weight:700;font-size:.82rem;padding:7px 12px;border-radius:6px}
+.btn:hover{filter:brightness(1.08)}
+.lnk{display:inline-flex;align-items:center;gap:3px;color:var(--accent);text-decoration:none;font-weight:600;font-size:.8rem;padding:4px 8px;border:1px solid var(--line);border-radius:6px;background:var(--surface)}
+.lnk:hover{background:var(--accent-soft)}
+.chip,.use{display:inline-block;font-size:.72rem;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.chip.ok{background:var(--ok-soft);color:var(--ok)} .chip.warn{background:var(--warn-soft);color:var(--warn)}
+.chip.info{background:var(--info-soft);color:var(--info)} .chip.bad{background:var(--bad-soft);color:var(--bad)}
+.chip.mute{background:var(--line);color:var(--muted)}
+.u-game{background:var(--game-soft);color:var(--game)} .u-edit{background:var(--edit-soft);color:var(--edit)} .u-both{background:var(--both-soft);color:var(--both)}
+.prices{margin:2px 0 0;display:grid;gap:6px}
+.prices div{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;border-top:1px dashed var(--line);padding-top:6px}
+.prices dt{font-size:.75rem;color:var(--muted)}
+.prices dd{margin:0;font-family:var(--f-mono);font-variant-numeric:tabular-nums;font-size:.88rem;font-weight:600;text-align:right}
+.filter{display:flex;gap:8px;flex-wrap:wrap}
+.filter button{font:inherit;font-weight:600;font-size:.88rem;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer}
+.filter button span{font-family:var(--f-mono);color:var(--muted);margin-left:2px}
+.filter button.on{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.filter button.on span{color:inherit;opacity:.7}
+.table-wrap{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:10px}
+table{width:100%;border-collapse:collapse;font-size:.86rem;min-width:620px}
+caption{text-align:left;font-weight:800;padding:12px 14px 0}
+th,td{padding:10px 14px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th{font-size:.76rem;color:var(--muted);font-weight:700;white-space:nowrap}
+tbody tr:last-child td{border-bottom:0}
+tr.hl td{background:var(--accent-soft)}
+td.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.sub{color:var(--muted);font-size:.78rem}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.panel h3.sec{margin:0}
+.panel .table-wrap{border:0;border-radius:0}
+.todo,.kv{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.todo li,.kv li{padding:9px 0;border-top:1px solid var(--line)}
+.todo li:first-child,.kv li:first-child{border-top:0}
+.todo li div{display:flex;gap:8px;align-items:center}
+.todo p{margin:2px 0 0;color:var(--muted);font-size:.86rem}
+.kv li{display:grid;grid-template-columns:minmax(90px,140px) 1fr;gap:12px;font-size:.86rem}
+.kv span{color:var(--muted)} .kv em{font-style:normal;font-weight:700;color:var(--fg);margin-right:4px}
+.steps{margin:0;padding-left:1.3em;display:flex;flex-direction:column;gap:6px;font-size:.88rem}
+.diagram{margin:0;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;overflow-x:auto}
+.diagram svg{display:block;width:100%;min-width:520px;max-width:760px;height:auto;margin:0 auto}
+.dg-box rect{fill:var(--bg);stroke:var(--line);stroke-width:1.5}
+.dg-box.hub rect{fill:var(--accent-soft);stroke:var(--accent)}
+.dg-box.ap rect{fill:var(--edit-soft);stroke:var(--edit)}
+.dg-box text{fill:var(--fg);font-family:var(--f-body);font-size:14px;font-weight:700;text-anchor:middle}
+.diagram .dg-s{fill:var(--muted);font-size:11px;font-weight:500;text-anchor:middle}
+.dg-line path{fill:none;stroke:var(--accent);stroke-width:2}
+.diagram figcaption{margin-top:8px;font-size:.84rem;color:var(--muted);text-align:center}
+footer.foot-note{border-top:1px solid var(--line);padding-block:20px 32px;color:var(--muted);font-size:.8rem}
+footer.foot-note p{margin:0 0 4px}
+@media (max-width:760px){.intro{grid-template-columns:1fr}.intro h2{font-size:1.5rem}.top h1{font-size:1.15rem}}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="row"><h1>방울 데스크탑 구매</h1><span class="stamp">가격 조회 2026-11-30 ~ 12-02</span></div>
+    <nav class="tabs" aria-label="메뉴">
+      <a href="#pc" aria-current="page">방울 데스크탑 구매</a>
+      <a href="#monitor">듀얼 모니터</a>
+      <a href="#network">광랜선 및 공유기</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<section id="pc" class="view" aria-labelledby="pc-h">
+  <div class="intro">
+    <div>
+      <p class="eyebrow">게이밍 + 프리미어 4K 편집용</p>
+      <h2 id="pc-h">컴퓨존 일괄 견적</h2>
+      <p class="lead">고프로 HEVC 10bit 4K 편집과 고사양 게임을 함께 쓰는 구성입니다. 컴퓨존에서 한 번에 주문하고 조립·테스트 후 받는 방식을 기준으로 했습니다.</p>
+    </div>
+    <dl class="totals">
+      <div class="t-main"><dt>컴퓨존 합계 (조립비 포함)</dt><dd>5,809,280원</dd></div>
+      <div><dt>다나와 최저가 단순 합 (조립 불가)</dt><dd>5,116,630원</dd></div>
+      <div><dt>차이</dt><dd>692,650원</dd></div>
+    </dl>
+  </div>
+  <h3 class="sec">부품 9종</h3>
+  <div class="grid"><article class="card">
+  <div class="thumb"><img src="img/cpu.jpg" alt="AMD 라이젠9 9950X" loading="lazy" width="320" height="320"></div>
+  <div class="body">
+    <div class="meta"><span class="cat">CPU</span><span class="chip warn">미확정</span></div>
+    <h3>AMD 라이젠9 9950X</h3>
+    <p class="desc">16코어 32스레드 Zen5 · 대리점 정품 멀티팩. 영상 인코딩·렌더링 같은 멀티코어 작업에 유리</p>
+    <p class="note">9900X(12코어)가 컴퓨존 품절이라 대신 넣은 구성. 9900X 재입고를 기다릴지 결정 필요</p>
+    <div class="foot"><strong class="price">825,500원</strong><a class="btn" href="https://www.compuzone.co.kr/product/product_detail.htm?ProductNo=1164047" target="_blank" rel="noopener">컴퓨존<span aria-hidden="true">↗</span></a></div>
+  </div>
+</article><article class="card">
+  <div class="thumb"><img src="img/gpu.jpg" alt="GALAX RTX 5070 Ti BLACK 2X OC D7 16GB" loading="lazy" width="320" height="320"></div>
+  <div class="body">
+    <div class="meta"><span class="cat">그래픽카드</span><span class="chip ok">확인</span></div>
+    <h3>GALAX RTX 5070 Ti BLACK 2X OC D7 16GB</h3>
+    <p class="desc">GDDR7 16GB · NVENC/NVDEC로 HEVC 10bit 하드웨어 디코딩·인코딩. 4K 게임 + 프리미어 가속</p>
+    <p class="note">케이스 장착 길이 재확인 필요. 다나와 최저 1,955,000원(PNY)</p>
+    <div class="foot"><strong class="price">2,172,000원</strong><a class="btn" href="https://www.compuzone.co.kr/product/product_detail.htm?ProductNo=1294518" target="_blank" rel="noopener">컴퓨존<span aria-hidden="true">↗</span></a></div>
+  </div>
+</article><article class="card">
+  <div class="thumb"><img src="img/mb.jpg" alt="MSI MAG B850 토마호크 맥스 WIFI7 II" loading="lazy" width="320" height="320"></div>
+  <div class="body">
+    <div class="meta"><span class="cat">메인보드</span><span class="chip ok">확인</span></div>
+    <h3>MSI MAG B850 토마호크 맥스 WIFI7 II</h3>
+    <p class="desc">AM5 · DDR5 · PCIe 5.0 · Wi-Fi 7 · 5GbE 유선랜(추정)</p>
+    <p class="note">원래 모델 품절로 후속 II 모델. 그래픽 슬롯 PCIe 5.0 x16 여부 확인 필요</p>
+    <div class="foot"><strong class="price">357,700원</strong><a class="btn" href="https://www.compuzone.co.kr/product/product_detail.htm?ProductNo=1401774" target="_blank" rel="noopener">컴퓨존<span aria-hidden="true">↗</span></a></div>
+  </div>
+</article><article class="card">
+  <div class="thumb"><img src="img/ram.jpg" alt="G.SKILL DDR5-6000 CL30 FLARE X5 J 32GB (16GB×2)" loading="lazy" width="320" height="320"></div>
+  <div class="body">
+    <div class="meta"><span class="cat">메모리</span><span class="chip ok">결정</span></div>
+    <h3>G.SKILL DDR5-6000 CL30 FLARE X5 J 32GB (16GB×2)</h3>
+    <p class="desc">AMD EXPO 저지연 메모리 · 4K 편집 시작 용량</p>
+    <p class="note">11/30 32GB로 결정. 나중에 32GB×2로 교체 가능</p>
+    <div class="foot"><strong class="price">1,050,000원</strong><a class="btn" href="https://www.compuzone.co.kr/product/product_detail.htm?ProductNo=1124078" target="_blank" rel="noopener">컴퓨존<span aria-hidden="true">↗</span></a></div>
+  </div>
+</article><article class="card">
+  <div class="thumb"><img src="img/ssd.jpg" alt="삼성 990 EVO Plus 2TB" loading="lazy" width="320" height="320"></div>
+  <div class="body">
+    <div class="meta"><span class="cat">SSD</span><span class="chip ok">결정</span></div>
+    <h3>삼성 990 EVO Plus 2TB</h3>
+    <p class="desc">NVMe M.2 · OS·프로그램·작업 파일 통합 단일 SSD</p>
+    <p class="note">11/30 2TB 단일로 결정. M.2 슬롯 여유 있어 추가 가능</p>
+    <div class="foot"><strong class="price">865,000원</strong><a class="btn" href="https://www.compuzone.co.kr/product/product_detail.htm?ProductNo=1182756" target="_blank" rel="noopener">컴퓨존<span aria-hidden="true">↗</span></a></div>
+  </div>
+</article><article class="card">
+  <div class="thumb"><img src="img/psu.jpg" alt="마이크로닉스 Classic II 850W 골드 풀모듈러 ATX3.1 블랙" loading="lazy" width="320" height="320"></div>
+  <div class="body">
+    <div class="meta"><span class="cat">파워</span><span class="chip warn">미확정</span></div>
+    <h3>마이크로닉스 Classic II 850W 골드 풀모듈러 ATX3.1 블랙</h3>
+    <p class="desc">80PLUS 골드 · 12V-2x6 커넥터 · RTX 5070 Ti 권장 용량 충족</p>
+    <p class="note">색상 결정 필요: 블랙 136,180원 / 화이트 145,360원</p>
+    <div class="foot"><strong class="price">136,180원</strong><a class="btn" href="https://www.compuzone.co.kr/product/product_detail.htm?ProductNo=1143770" target="_blank" rel="noopener">컴퓨존<span aria-hidden="true">↗</span></a></div>
+  </div>
+</article><article class="card">
+  <div class="thumb"><img src="img/cooler.jpg" alt="써멀라이트 Peerless Assassin 120 SE ARGB" loading="lazy" width="320" height="320"></div>
+  <div class="body">
+    <div class="meta"><span class="cat">CPU 쿨러</span><span class="chip ok">확인</span></div>
+    <h3>써멀라이트 Peerless Assassin 120 SE ARGB</h3>
+    <p class="desc">듀얼 타워 공랭 · 9950X 발열 대응</p>
+    <p class="note">듀얼 타워라 추가 조립비 대상</p>
+    <div class="foot"><strong class="price">45,900원</strong><a class="btn" href="https://www.compuzone.co.kr/product/product_detail.htm?ProductNo=884979" target="_blank" rel="noopener">컴퓨존<span aria-hidden="true">↗</span></a></div>
+  </div>
+</article><article class="card">
+  <div class="thumb"><img src="img/case.jpg" alt="리안리 LANCOOL 216 블랙" loading="lazy" width="320" height="320"></div>
+  <div class="body">
+    <div class="meta"><span class="cat">케이스</span><span class="chip ok">확인</span></div>
+    <h3>리안리 LANCOOL 216 블랙</h3>
+    <p class="desc">미들타워 · 전면 160mm 팬 2개 · 대형 그래픽카드 장착</p>
+    <p class="note">RGB 모델은 13만~13.5만원</p>
+    <div class="foot"><strong class="price">116,000원</strong><a class="btn" href="https://www.compuzone.co.kr/product/product_detail.htm?ProductNo=977846" target="_blank" rel="noopener">컴퓨존<span aria-hidden="true">↗</span></a></div>
+  </div>
+</article><article class="card">
+  <div class="thumb"><img src="img/os.jpg" alt="Windows 11 Home 처음사용자용 FPP" loading="lazy" width="320" height="320"></div>
+  <div class="body">
+    <div class="meta"><span class="cat">운영체제</span><span class="chip ok">확인</span></div>
+    <h3>Windows 11 Home 처음사용자용 FPP</h3>
+    <p class="desc">설치 USB 포함 정품 패키지</p>
+    <p class="note">다나와 최저 138,990원(상품 형태 확인 필요)</p>
+    <div class="foot"><strong class="price">205,000원</strong><a class="btn" href="https://www.compuzone.co.kr/product/product_detail.htm?ProductNo=893799" target="_blank" rel="noopener">컴퓨존<span aria-hidden="true">↗</span></a></div>
+  </div>
+</article></div>
+  <div class="table-wrap"><table>
+    <caption>조립비</caption>
+    <thead><tr><th>구분</th><th>항목</th><th>가격</th><th>비고</th><th>링크</th></tr></thead>
+    <tbody><tr><td>조립비</td><td>컴퓨존 일반 조립비 (OS 미설치)</td><td class="num">26,000원</td><td>정가 30,000원</td><td><a class="lnk" href="https://www.compuzone.co.kr/product/product_detail.htm?ProductNo=3877" target="_blank" rel="noopener">보기<span aria-hidden="true">↗</span></a></td></tr><tr><td>조립비</td><td>듀얼 공랭쿨러 추가 조립비</td><td class="num">10,000원</td><td>추정 · 장바구니에서 필수 여부 확인</td><td><a class="lnk" href="https://www.compuzone.co.kr/product/product_detail.htm?ProductNo=1177732" target="_blank" rel="noopener">보기<span aria-hidden="true">↗</span></a></td></tr></tbody></table></div>
+  <div class="two">
+    <div class="panel"><h3 class="sec">남은 결정·확인</h3><ul class="todo"><li><div><span class="chip warn">결정 필요</span><b>CPU</b></div><p>9950X 확정 또는 9900X 재입고 대기</p></li><li><div><span class="chip warn">결정 필요</span><b>파워 색상</b></div><p>블랙 136,180원 / 화이트 145,360원</p></li><li><div><span class="chip info">확인 필요</span><b>메인보드</b></div><p>WIFI7 II 후속 모델 그래픽 슬롯 PCIe 5.0 x16 확인</p></li><li><div><span class="chip info">확인 필요</span><b>조립비·OS</b></div><p>듀얼 공랭 추가 조립비 필수 여부, OS 무료 설치 조건</p></li><li><div><span class="chip info">확인 필요</span><b>그래픽카드</b></div><p>GALAX 카드 길이와 LANCOOL 216 장착 호환</p></li><li><div><span class="chip mute">참고</span><b>구매 시점</b></div><p>메모리·그래픽카드 가격 상승 중, 장바구니에 담은 날 가격 재확인</p></li></ul></div>
+    <div class="panel">
+      <h3 class="sec">옵션별 합계</h3>
+      <div class="table-wrap"><table><thead><tr><th>옵션</th><th>구성</th><th>합계</th><th>비고</th></tr></thead><tbody><tr class="hl"><td>B · 확정 구성</td><td>32GB + SSD 2TB 단일</td><td class="num">5,809,280원</td><td>11/30 결정</td></tr><tr><td>참고 A</td><td>32GB + SSD 1TB·2TB 분리</td><td class="num">6,228,280원</td><td>+419,000원 · 작업용 SSD 분리</td></tr><tr><td>참고 D</td><td>64GB + SSD 2TB 단일</td><td class="num">7,009,280원</td><td>+1,200,000원</td></tr></tbody></table></div>
+      <h3 class="sec">구매 방법 비교</h3>
+      <div class="table-wrap"><table><thead><tr><th>방법</th><th>합계</th><th>상태</th><th>내용</th></tr></thead><tbody><tr><td>컴퓨존 일괄 구매 + 조립</td><td class="num">5,809,280원</td><td><span class="chip ok">추천</span></td><td>재고 있는 상품으로 한 번에 주문, 조립·테스트 후 배송, 불량 창구 1곳</td></tr><tr><td>다나와 최저가 분산 구매 + 직접 조립</td><td class="num">5,116,630원</td><td><span class="chip mute">참고</span></td><td>가장 저렴하지만 쇼핑몰 약 10곳 분산, 직접 조립 2~4시간</td></tr><tr><td>다나와 PC견적 일괄</td><td class="num">-</td><td><span class="chip bad">불가</span></td><td>2026-11-26 해킹 사고로 서비스 중단, 재개 일정 미정</td></tr></tbody></table></div>
+    </div>
+  </div>
+</section>
+<section id="monitor" class="view" aria-labelledby="mon-h" hidden>
+  <div class="intro">
+    <div>
+      <p class="eyebrow">게임 + 영상 편집 듀얼 구성</p>
+      <h2 id="mon-h">듀얼 모니터 TOP 20</h2>
+      <p class="lead">새상품은 다나와 최저가, 중고는 번개장터·중고나라·당근 게시가 범위입니다. 게임은 OLED 고주사율, 편집은 번인 없는 IPS로 역할을 나누는 구성을 기본으로 추천합니다.</p>
+    </div>
+  </div>
+  <div class="filter" role="group" aria-label="용도 필터">
+    <button type="button" id="f-all" class="on" data-f="all" aria-pressed="true">전체 <span>20</span></button>
+    <button type="button" id="f-both" data-f="겸용" aria-pressed="false">겸용 <span>6</span></button>
+    <button type="button" id="f-game" data-f="게임" aria-pressed="false">게임 <span>8</span></button>
+    <button type="button" id="f-edit" data-f="편집" aria-pressed="false">편집 <span>6</span></button>
+  </div>
+  <div class="grid" id="mon-grid"><article class="card mon" data-use="겸용">
+  <div class="thumb"><img src="img/m1.jpg" alt="MSI MPG 321URX QD-OLED" loading="lazy" width="320" height="320"><span class="rank">1</span></div>
+  <div class="body">
+    <div class="meta"><span class="use u-both">겸용</span><span class="spec-line">32″ · 4K UHD · 240Hz · QD-OLED</span></div>
+    <h3>MSI MPG 321URX QD-OLED</h3>
+    <p class="desc">DCI-P3 99% · 10bit · DP 1.4(DSC) · HDMI 2.1 · USB-C 90W</p>
+    <dl class="prices">
+      <div><dt>새상품 최저가</dt><dd>1,279,000원</dd><a class="lnk" href="https://prod.danawa.com/info/?pcode=60422543" target="_blank" rel="noopener">다나와<span aria-hidden="true">↗</span></a></div>
+      <div><dt>중고 시세</dt><dd>60~67만원</dd><a class="lnk" href="https://m.bunjang.co.kr/search/products?q=321URX" target="_blank" rel="noopener">중고 검색<span aria-hidden="true">↗</span></a></div>
+    </dl>
+    <p class="advice"><b>권장 · 중고 우선</b> 4K 240Hz QD-OLED 중 최저가. 중고가가 새상품의 약 50%라 중고 가성비 1위. 편집·게임을 1대로 겸용</p>
+  </div>
+</article><article class="card mon" data-use="겸용">
+  <div class="thumb"><img src="img/m2.jpg" alt="삼성 오디세이 OLED G8 G80SH" loading="lazy" width="320" height="320"><span class="rank">2</span></div>
+  <div class="body">
+    <div class="meta"><span class="use u-both">겸용</span><span class="spec-line">32″ · 4K UHD · 240Hz · QD-OLED</span></div>
+    <h3>삼성 오디세이 OLED G8 G80SH</h3>
+    <p class="desc">TrueBlack 500 · HDR10+ · DP 2.1 · HDMI 2.1 · USB-C</p>
+    <dl class="prices">
+      <div><dt>새상품 최저가</dt><dd>1,444,390원</dd><a class="lnk" href="https://prod.danawa.com/info/?pcode=122657714" target="_blank" rel="noopener">다나와<span aria-hidden="true">↗</span></a></div>
+      <div><dt>중고 시세</dt><dd>약 120만원</dd><a class="lnk" href="https://m.bunjang.co.kr/search/products?q=G80SH" target="_blank" rel="noopener">중고 검색<span aria-hidden="true">↗</span></a></div>
+    </dl>
+    <p class="advice"><b>권장 · 새상품</b> 2026년형. DP 2.1이라 RTX 5070 Ti와 압축(DSC) 없이 4K 240Hz 10bit 연결. 중고 할인 폭이 작아 새상품이 합리적</p>
+  </div>
+</article><article class="card mon" data-use="겸용">
+  <div class="thumb"><img src="img/m3.jpg" alt="LG 울트라기어 올레드 32GX870A" loading="lazy" width="320" height="320"><span class="rank">3</span></div>
+  <div class="body">
+    <div class="meta"><span class="use u-both">겸용</span><span class="spec-line">32″ · 4K UHD · 240Hz · WOLED</span></div>
+    <h3>LG 울트라기어 올레드 32GX870A</h3>
+    <p class="desc">TrueBlack 400 · USB PD · 스피커 · 무광 계열</p>
+    <dl class="prices">
+      <div><dt>새상품 최저가</dt><dd>1,602,660원</dd><a class="lnk" href="https://prod.danawa.com/info/?pcode=97308446" target="_blank" rel="noopener">다나와<span aria-hidden="true">↗</span></a></div>
+      <div><dt>중고 시세</dt><dd>120~135만원</dd><a class="lnk" href="https://web.joongna.com/search/32GX870" target="_blank" rel="noopener">중고 검색<span aria-hidden="true">↗</span></a></div>
+    </dl>
+    <p class="advice"><b>권장 · 중고(조건부)</b> 무광 코팅으로 밝은 방에서도 반사가 적음. 사용시간 300시간 이하·풀박스 중고만 권장</p>
+  </div>
+</article><article class="card mon" data-use="편집">
+  <div class="thumb"><img src="img/m4.jpg" alt="Dell UltraSharp U2725QE" loading="lazy" width="320" height="320"><span class="rank">4</span></div>
+  <div class="body">
+    <div class="meta"><span class="use u-edit">편집</span><span class="spec-line">27″ · 4K UHD · 120Hz · IPS Black</span></div>
+    <h3>Dell UltraSharp U2725QE</h3>
+    <p class="desc">sRGB 100% · DCI-P3 99% · 3000:1 · 공장 캘리브레이션 · 썬더볼트4</p>
+    <dl class="prices">
+      <div><dt>새상품 최저가</dt><dd>903,990원</dd><a class="lnk" href="https://prod.danawa.com/info/?pcode=78177107" target="_blank" rel="noopener">다나와<span aria-hidden="true">↗</span></a></div>
+      <div><dt>중고 시세</dt><dd>60~72만원</dd><a class="lnk" href="https://web.joongna.com/search/U2725QE" target="_blank" rel="noopener">중고 검색<span aria-hidden="true">↗</span></a></div>
+    </dl>
+    <p class="advice"><b>권장 · 새상품</b> 번인 걱정 없는 편집 기준 모니터. 120Hz라 서브 게임도 가능. 델 3년 AS와 무결점 정책 때문에 새상품 권장</p>
+  </div>
+</article><article class="card mon" data-use="게임">
+  <div class="thumb"><img src="img/m5.jpg" alt="LG 울트라기어 올레드 27GX790A" loading="lazy" width="320" height="320"><span class="rank">5</span></div>
+  <div class="body">
+    <div class="meta"><span class="use u-game">게임</span><span class="spec-line">27″ · QHD · 480Hz · WOLED</span></div>
+    <h3>LG 울트라기어 올레드 27GX790A</h3>
+    <p class="desc">TrueBlack 400 · DP 2.1 · 0.03ms</p>
+    <dl class="prices">
+      <div><dt>새상품 최저가</dt><dd>1,089,900원</dd><a class="lnk" href="https://prod.danawa.com/info/?pcode=75854957" target="_blank" rel="noopener">다나와<span aria-hidden="true">↗</span></a></div>
+      <div><dt>중고 시세</dt><dd>55~80만원</dd><a class="lnk" href="https://web.joongna.com/search/27GX790A" target="_blank" rel="noopener">중고 검색<span aria-hidden="true">↗</span></a></div>
+    </dl>
+    <p class="advice"><b>권장 · 중고(조건부)</b> FPS 최상급. 중고 매물이 많고 새상품보다 30~45% 저렴. 편집용으로는 해상도가 부족해 편집 모니터와 조합</p>
+  </div>
+</article><article class="card mon" data-use="게임">
+  <div class="thumb"><img src="img/m6.jpg" alt="MSI MAG 272QP QD-OLED X50" loading="lazy" width="320" height="320"><span class="rank">6</span></div>
+  <div class="body">
+    <div class="meta"><span class="use u-game">게임</span><span class="spec-line">27″ · QHD · 500Hz · QD-OLED</span></div>
+    <h3>MSI MAG 272QP QD-OLED X50</h3>
+    <p class="desc">DCI-P3 99%(추정) · 0.03ms</p>
+    <dl class="prices">
+      <div><dt>새상품 최저가</dt><dd>699,000원</dd><a class="lnk" href="https://prod.danawa.com/info/?pcode=103066625" target="_blank" rel="noopener">다나와<span aria-hidden="true">↗</span></a></div>
+      <div><dt>중고 시세</dt><dd>45~55만원(추정)</dd><a class="lnk" href="https://m.bunjang.co.kr/search/products?q=272QP" target="_blank" rel="noopener">중고 검색<span aria-hidden="true">↗</span></a></div>
+    </dl>
+    <p class="advice"><b>권장 · 새상품</b> QHD 500Hz OLED 중 최저가권. 새상품이 이미 70만원 전후라 중고 이점이 적음</p>
+  </div>
+</article><article class="card mon" data-use="겸용">
+  <div class="thumb"><img src="img/m7.jpg" alt="삼성 오디세이 OLED G8 G81SF 27" loading="lazy" width="320" height="320"><span class="rank">7</span></div>
+  <div class="body">
+    <div class="meta"><span class="use u-both">겸용</span><span class="spec-line">27″ · 4K UHD · 240Hz · QD-OLED</span></div>
+    <h3>삼성 오디세이 OLED G8 G81SF 27</h3>
+    <p class="desc">TrueBlack 400 · DP 1.4(DSC) · 166ppi</p>
+    <dl class="prices">
+      <div><dt>새상품 최저가</dt><dd>963,340원</dd><a class="lnk" href="https://prod.danawa.com/info/?pcode=78712628" target="_blank" rel="noopener">다나와<span aria-hidden="true">↗</span></a></div>
+      <div><dt>중고 시세</dt><dd>약 75만원</dd><a class="lnk" href="https://m.bunjang.co.kr/search/products?q=%EC%98%A4%EB%94%94%EC%84%B8%EC%9D%B4%20oled%20g8%204k" target="_blank" rel="noopener">중고 검색<span aria-hidden="true">↗</span></a></div>
+    </dl>
+    <p class="advice"><b>권장 · 새상품</b> 27인치 4K OLED라 글자가 선명. 편집·게임 겸용 27인치 대안</p>
+  </div>
+</article><article class="card mon" data-use="편집">
+  <div class="thumb"><img src="img/m8.jpg" alt="Dell UltraSharp U2723QE" loading="lazy" width="320" height="320"><span class="rank">8</span></div>
+  <div class="body">
+    <div class="meta"><span class="use u-edit">편집</span><span class="spec-line">27″ · 4K UHD · 60Hz · IPS Black</span></div>
+    <h3>Dell UltraSharp U2723QE</h3>
+    <p class="desc">DCI-P3 98% · sRGB 100% · 공장 캘리브레이션 · USB-C 90W</p>
+    <dl class="prices">
+      <div><dt>새상품 최저가</dt><dd>949,000원(재고가)</dd><a class="lnk" href="https://prod.danawa.com/info/?pcode=16677662" target="_blank" rel="noopener">다나와<span aria-hidden="true">↗</span></a></div>
+      <div><dt>중고 시세</dt><dd>40~50만원</dd><a class="lnk" href="https://web.joongna.com/search/U2723QE" target="_blank" rel="noopener">중고 검색<span aria-hidden="true">↗</span></a></div>
+    </dl>
+    <p class="advice"><b>권장 · 중고 강력 권장</b> 후속작이 나와 새상품가가 비정상. 중고 40~50만원은 새상품의 약 45%로 편집 서브 중고 가성비 1위</p>
+  </div>
+</article><article class="card mon" data-use="편집">
+  <div class="thumb"><img src="img/m9.jpg" alt="ASUS ProArt PA279CRV" loading="lazy" width="320" height="320"><span class="rank">9</span></div>
+  <div class="body">
+    <div class="meta"><span class="use u-edit">편집</span><span class="spec-line">27″ · 4K UHD · 60Hz · IPS</span></div>
+    <h3>ASUS ProArt PA279CRV</h3>
+    <p class="desc">DCI-P3 99% · Adobe RGB 99% · ΔE&lt;2 · Calman 인증 · USB-C 96W</p>
+    <dl class="prices">
+      <div><dt>새상품 최저가</dt><dd>689,990원</dd><a class="lnk" href="https://prod.danawa.com/info/?pcode=20594576" target="_blank" rel="noopener">다나와<span aria-hidden="true">↗</span></a></div>
+      <div><dt>중고 시세</dt><dd>45~55만원(추정)</dd><a class="lnk" href="https://m.bunjang.co.kr/search/products?q=PA279CRV" target="_blank" rel="noopener">중고 검색<span aria-hidden="true">↗</span></a></div>
+    </dl>
+    <p class="advice"><b>권장 · 새상품</b> 색 정확도 대비 가장 저렴한 편집 전용 새상품. 60Hz라 게임에는 부적합</p>
+  </div>
+</article><article class="card mon" data-use="겸용">
+  <div class="thumb"><img src="img/m10.jpg" alt="LG 울트라HD 27UQ750" loading="lazy" width="320" height="320"><span class="rank">10</span></div>
+  <div class="body">
+    <div class="meta"><span class="use u-both">겸용</span><span class="spec-line">27″ · 4K UHD · 144Hz · IPS</span></div>
+    <h3>LG 울트라HD 27UQ750</h3>
+    <p class="desc">HDR400 · USB-C · DCI-P3 90%대(추정)</p>
+    <dl class="prices">
+      <div><dt>새상품 최저가</dt><dd>418,990원</dd><a class="lnk" href="https://prod.danawa.com/info/?pcode=21521201" target="_blank" rel="noopener">다나와<span aria-hidden="true">↗</span></a></div>
+      <div><dt>중고 시세</dt><dd>25~30만원(추정)</dd><a class="lnk" href="https://m.bunjang.co.kr/search/products?q=27UQ750" target="_blank" rel="noopener">중고 검색<span aria-hidden="true">↗</span></a></div>
+    </dl>
+    <p class="advice"><b>권장 · 새상품</b> 4K 144Hz IPS 최저가권. 같은 모델 2대 구성에 적합하지만 정밀 색보정에는 한계</p>
+  </div>
+</article><article class="card mon" data-use="게임">
+  <div class="thumb"><img src="img/m11.jpg" alt="LG 울트라기어 올레드 27GX700A" loading="lazy" width="320" height="320"><span class="rank">11</span></div>
+  <div class="body">
+    <div class="meta"><span class="use u-game">게임</span><span class="spec-line">27″ · QHD · 280Hz · WOLED</span></div>
+    <h3>LG 울트라기어 올레드 27GX700A</h3>
+    <p class="desc">TrueBlack 400</p>
+    <dl class="prices">
+      <div><dt>새상품 최저가</dt><dd>751,240원</dd><a class="lnk" href="https://prod.danawa.com/info/?pcode=95987177" target="_blank" rel="noopener">다나와<span aria-hidden="true">↗</span></a></div>
+      <div><dt>중고 시세</dt><dd>50~77만원</dd><a class="lnk" href="https://web.joongna.com/search/27GX700A" target="_blank" rel="noopener">중고 검색<span aria-hidden="true">↗</span></a></div>
+    </dl>
+    <p class="advice"><b>권장 · 새상품</b> 행사가 70만원 전후로 중고와 차이가 작음. RTX 5070 Ti의 QHD 실성능에 충분</p>
+  </div>
+</article><article class="card mon" data-use="게임">
+  <div class="thumb"><img src="img/m12.jpg" alt="삼성 오디세이 OLED G6 G61SH" loading="lazy" width="320" height="320"><span class="rank">12</span></div>
+  <div class="body">
+    <div class="meta"><span class="use u-game">게임</span><span class="spec-line">27″ · QHD · 240Hz · QD-OLED</span></div>
+    <h3>삼성 오디세이 OLED G6 G61SH</h3>
+    <p class="desc">400nit · HDR10+ · DP 1.4</p>
+    <dl class="prices">
+      <div><dt>새상품 최저가</dt><dd>642,920원</dd><a class="lnk" href="https://prod.danawa.com/info/?pcode=108226688" target="_blank" rel="noopener">다나와<span aria-hidden="true">↗</span></a></div>
+      <div><dt>중고 시세</dt><dd>구형 G60SD 47만원</dd><a class="lnk" href="https://m.bunjang.co.kr/search/products?q=%EC%98%A4%EB%94%94%EC%84%B8%EC%9D%B4%20oled%20g6" target="_blank" rel="noopener">중고 검색<span aria-hidden="true">↗</span></a></div>
+    </dl>
+    <p class="advice"><b>권장 · 새상품</b> 2026년형 저가 QD-OLED. 국내 AS 유리. 구형 G60SD 중고 40만원대도 대안</p>
+  </div>
+</article><article class="card mon" data-use="게임">
+  <div class="thumb"><img src="img/m13.jpg" alt="LG 울트라기어 27G640A" loading="lazy" width="320" height="320"><span class="rank">13</span></div>
+  <div class="body">
+    <div class="meta"><span class="use u-game">게임</span><span class="spec-line">27″ · QHD · 300Hz · IPS</span></div>
+    <h3>LG 울트라기어 27G640A</h3>
+    <p class="desc">HDR400 · USB PD · 피벗</p>
+    <dl class="prices">
+      <div><dt>새상품 최저가</dt><dd>531,880원</dd><a class="lnk" href="https://prod.danawa.com/info/?pcode=97111214" target="_blank" rel="noopener">다나와<span aria-hidden="true">↗</span></a></div>
+      <div><dt>중고 시세</dt><dd>미확인</dd><a class="lnk" href="https://m.bunjang.co.kr/search/products?q=27G640A" target="_blank" rel="noopener">중고 검색<span aria-hidden="true">↗</span></a></div>
+    </dl>
+    <p class="advice"><b>권장 · 새상품</b> 번인 걱정 없는 고주사율 IPS. 편집 타임라인처럼 고정 화면을 오래 띄워도 안전</p>
+  </div>
+</article><article class="card mon" data-use="편집">
+  <div class="thumb"><img src="img/m14.jpg" alt="BenQ PD2706U" loading="lazy" width="320" height="320"><span class="rank">14</span></div>
+  <div class="body">
+    <div class="meta"><span class="use u-edit">편집</span><span class="spec-line">27″ · 4K UHD · 60Hz · IPS</span></div>
+    <h3>BenQ PD2706U</h3>
+    <p class="desc">DCI-P3 95% · sRGB 99% · HDR400 · USB-C 90W</p>
+    <dl class="prices">
+      <div><dt>새상품 최저가</dt><dd>690,000원</dd><a class="lnk" href="https://prod.danawa.com/info/?pcode=100328219" target="_blank" rel="noopener">다나와<span aria-hidden="true">↗</span></a></div>
+      <div><dt>중고 시세</dt><dd>미확인</dd><a class="lnk" href="https://m.bunjang.co.kr/search/products?q=PD2706U" target="_blank" rel="noopener">중고 검색<span aria-hidden="true">↗</span></a></div>
+    </dl>
+    <p class="advice"><b>권장 · 새상품</b> 디자이너용 공장 캘리브레이션. ProArt PA279CRV와 같은 가격대 경쟁 모델</p>
+  </div>
+</article><article class="card mon" data-use="편집">
+  <div class="thumb"><img src="img/m15.jpg" alt="Dell UltraSharp U3225QE" loading="lazy" width="320" height="320"><span class="rank">15</span></div>
+  <div class="body">
+    <div class="meta"><span class="use u-edit">편집</span><span class="spec-line">32″ · 4K UHD · 120Hz · IPS Black</span></div>
+    <h3>Dell UltraSharp U3225QE</h3>
+    <p class="desc">DCI-P3 99% · 3000:1 · HDR600 · 썬더볼트4</p>
+    <dl class="prices">
+      <div><dt>새상품 최저가</dt><dd>1,284,870원</dd><a class="lnk" href="https://prod.danawa.com/info/?pcode=78176633" target="_blank" rel="noopener">다나와<span aria-hidden="true">↗</span></a></div>
+      <div><dt>중고 시세</dt><dd>리퍼 109.9만 · 중고 약 100만원</dd><a class="lnk" href="https://m.bunjang.co.kr/search/products?q=U3225QE" target="_blank" rel="noopener">중고 검색<span aria-hidden="true">↗</span></a></div>
+    </dl>
+    <p class="advice"><b>권장 · 새상품·리퍼</b> 32인치 편집 화면. 번인 없는 32인치 4K 120Hz IPS 중 상위</p>
+  </div>
+</article><article class="card mon" data-use="겸용">
+  <div class="thumb"><div class="noimg" role="img" aria-label="LG 울트라기어 올레드 32GS95UE 이미지 없음"><span>이미지 없음</span><small>단종 · 중고 전용</small></div><span class="rank">16</span></div>
+  <div class="body">
+    <div class="meta"><span class="use u-both">겸용</span><span class="spec-line">32″ · 4K / FHD · 240 / 480Hz · WOLED</span></div>
+    <h3>LG 울트라기어 올레드 32GS95UE</h3>
+    <p class="desc">듀얼 모드 · 스피커 · DCI-P3 98%(추정)</p>
+    <dl class="prices">
+      <div><dt>새상품 최저가</dt><dd>단종</dd><a class="lnk" href="https://search.danawa.com/dsearch.php?query=32GS95UE" target="_blank" rel="noopener">다나와<span aria-hidden="true">↗</span></a></div>
+      <div><dt>중고 시세</dt><dd>45~100만원</dd><a class="lnk" href="https://m.bunjang.co.kr/search/products?q=32GS95UE" target="_blank" rel="noopener">중고 검색<span aria-hidden="true">↗</span></a></div>
+    </dl>
+    <p class="advice"><b>권장 · 중고 전용</b> 단종 모델이라 중고만 구매 가능. 45만원 매물은 교환 조건이 많아 70만원 이상 정상 매물 위주로 확인</p>
+  </div>
+</article><article class="card mon" data-use="게임">
+  <div class="thumb"><img src="img/m17.jpg" alt="LG 울트라기어 올레드 27GS95QE" loading="lazy" width="320" height="320"><span class="rank">17</span></div>
+  <div class="body">
+    <div class="meta"><span class="use u-game">게임</span><span class="spec-line">27″ · QHD · 240Hz · WOLED</span></div>
+    <h3>LG 울트라기어 올레드 27GS95QE</h3>
+    <p class="desc">TrueBlack 400</p>
+    <dl class="prices">
+      <div><dt>새상품 최저가</dt><dd>1,672,600원(재고가)</dd><a class="lnk" href="https://prod.danawa.com/info/?pcode=45313373" target="_blank" rel="noopener">다나와<span aria-hidden="true">↗</span></a></div>
+      <div><dt>중고 시세</dt><dd>49~55만원</dd><a class="lnk" href="https://m.bunjang.co.kr/search/products?q=27GS95QE" target="_blank" rel="noopener">중고 검색<span aria-hidden="true">↗</span></a></div>
+    </dl>
+    <p class="advice"><b>권장 · 중고 전용</b> 단종 후 새상품 재고가가 비정상. 중고 50만원 전후가 QHD OLED 최저 진입가</p>
+  </div>
+</article><article class="card mon" data-use="게임">
+  <div class="thumb"><img src="img/m18.jpg" alt="ASUS ROG STRIX XG27ACS" loading="lazy" width="320" height="320"><span class="rank">18</span></div>
+  <div class="body">
+    <div class="meta"><span class="use u-game">게임</span><span class="spec-line">27″ · QHD · 180Hz · Fast IPS</span></div>
+    <h3>ASUS ROG STRIX XG27ACS</h3>
+    <p class="desc">sRGB 위주 · USB-C</p>
+    <dl class="prices">
+      <div><dt>새상품 최저가</dt><dd>299,000원</dd><a class="lnk" href="https://prod.danawa.com/info/?pcode=38704214" target="_blank" rel="noopener">다나와<span aria-hidden="true">↗</span></a></div>
+      <div><dt>중고 시세</dt><dd>미확인</dd><a class="lnk" href="https://m.bunjang.co.kr/search/products?q=XG27ACS" target="_blank" rel="noopener">중고 검색<span aria-hidden="true">↗</span></a></div>
+    </dl>
+    <p class="advice"><b>권장 · 새상품</b> 예산형 게임 모니터. 편집 모니터에 예산을 몰아줄 때 적합</p>
+  </div>
+</article><article class="card mon" data-use="게임">
+  <div class="thumb"><img src="img/m19.jpg" alt="LG 울트라기어 27GS75Q" loading="lazy" width="320" height="320"><span class="rank">19</span></div>
+  <div class="body">
+    <div class="meta"><span class="use u-game">게임</span><span class="spec-line">27″ · QHD · 180Hz · IPS</span></div>
+    <h3>LG 울트라기어 27GS75Q</h3>
+    <p class="desc">sRGB 99% · HDR10</p>
+    <dl class="prices">
+      <div><dt>새상품 최저가</dt><dd>351,000원</dd><a class="lnk" href="https://prod.danawa.com/info/?pcode=62639234" target="_blank" rel="noopener">다나와<span aria-hidden="true">↗</span></a></div>
+      <div><dt>중고 시세</dt><dd>21~36만원</dd><a class="lnk" href="https://m.bunjang.co.kr/search/products?q=27GS75Q" target="_blank" rel="noopener">중고 검색<span aria-hidden="true">↗</span></a></div>
+    </dl>
+    <p class="advice"><b>권장 · 새상품</b> XG27ACS 대안으로 LG 국내 AS. 중고 할인 폭이 작음</p>
+  </div>
+</article><article class="card mon" data-use="편집">
+  <div class="thumb"><img src="img/m20.jpg" alt="LG 울트라HD 27US550" loading="lazy" width="320" height="320"><span class="rank">20</span></div>
+  <div class="body">
+    <div class="meta"><span class="use u-edit">편집</span><span class="spec-line">27″ · 4K UHD · 60Hz · IPS</span></div>
+    <h3>LG 울트라HD 27US550</h3>
+    <p class="desc">HDR10 · 피벗 · sRGB 99%(추정)</p>
+    <dl class="prices">
+      <div><dt>새상품 최저가</dt><dd>336,550원</dd><a class="lnk" href="https://prod.danawa.com/info/?pcode=78237926" target="_blank" rel="noopener">다나와<span aria-hidden="true">↗</span></a></div>
+      <div><dt>중고 시세</dt><dd>미확인</dd><a class="lnk" href="https://m.bunjang.co.kr/search/products?q=27US550" target="_blank" rel="noopener">중고 검색<span aria-hidden="true">↗</span></a></div>
+    </dl>
+    <p class="advice"><b>권장 · 새상품</b> 가장 저렴한 4K 편집 서브. 캘리브레이션이 없어 정밀 색보정에는 한계</p>
+  </div>
+</article></div>
+  <h3 class="sec">예산별 듀얼 조합</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>예산대</th><th>게임용</th><th>편집용</th><th>새상품 합계</th><th>중고 섞을 때</th><th>포인트</th></tr></thead>
+    <tbody><tr><td><b>실속</b><br><span class="sub">~80만원</span></td><td>ASUS XG27ACS (QHD 180Hz)</td><td>Dell U2723QE 중고 (4K IPS Black)</td><td class="num">69.9~79.9만원</td><td>새상품만: XG27ACS + PA279CRV 98.9만원</td><td>편집 색 정확도 확보 + 게임 QHD. 5070 Ti 성능 대비 게임 모니터가 약한 편</td></tr><tr><td><b>동일 2대</b><br><span class="sub">~84만원</span></td><td>LG 27UQ750 (4K 144Hz)</td><td>LG 27UQ750 (4K 144Hz)</td><td class="num">83.8만원</td><td>-</td><td>색·크기 통일, 두 대 모두 게임 가능. 정밀 HDR 편집에는 한계</td></tr><tr><td><b>균형</b><br><span class="sub">~160만원</span></td><td>MSI 272QP QD-OLED X50 (QHD 500Hz)</td><td>Dell U2725QE (4K 120Hz IPS Black)</td><td class="num">160.3만원</td><td>27GX790A 중고 + U2725QE 145~170만원</td><td>게임은 OLED, 편집은 번인 없는 IPS Black으로 역할 분리</td></tr><tr><td><b>하이엔드</b><br><span class="sub">~235만원</span></td><td>삼성 오디세이 OLED G8 G80SH (32 4K 240Hz)</td><td>Dell U2725QE</td><td class="num">234.8만원</td><td>MSI 321URX 중고 + U2725QE 150~157만원</td><td>4K OLED로 HDR 미리보기·게임, IPS로 색 기준 확인. 책상 폭 140cm 이상 필요</td></tr></tbody></table></div>
+  <h3 class="sec">중고 100만원으로 4대 (듀얼 2세트)</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>안</th><th>게임용 2대</th><th>편집용 2대</th><th>대표가 · 시세 범위</th><th>장점</th><th>리스크</th></tr></thead>
+    <tbody><tr class="hl"><td><b>A안 · 균형 (권장)</b></td><td>LG 27GP850 ×2</td><td>Dell U2720Q ×2</td><td class="num">약 94만원<br><span class="sub">86~112만원</span></td><td>세트마다 게임 QHD 165Hz + 편집 4K. 4대 모두 DCI-P3 95% 이상</td><td>4대 모두 무상 AS 만료. 매물 4건 확보에 시간 필요</td></tr><tr><td><b>B안 · 최저가</b></td><td>삼성 S27DG500 ×2</td><td>Dell S2721QS ×2</td><td class="num">약 74만원<br><span class="sub">62~74만원</span></td><td>25만원 이상 남아 모니터암·케이블에 사용 가능</td><td>게임용 색역 낮고 편집용 캘리브레이션 없음</td></tr><tr><td><b>C안 · 편집 강화</b></td><td>LG 27GL850 ×2</td><td>Dell U2723QE ×2</td><td class="num">약 116만원<br><span class="sub">100~130만원</span></td><td>편집 2대 IPS Black, AS 잔여 가능</td><td>게임용이 2019년식으로 노후, 예산 초과 가능</td></tr><tr><td><b>D안 · AS 우선</b></td><td>LG 27GS85Q ×2</td><td>LG 27UP850 ×2</td><td class="num">약 116만원<br><span class="sub">108~126만원</span></td><td>게임용 2024년식, 4대 모두 LG라 AS 창구 통일</td><td>100만원 소폭 초과</td></tr></tbody></table></div>
+  <h3 class="sec">중고 후보 11종</h3>
+  <div class="grid used-grid"><article class="card used">
+  <div class="thumb sm"><img src="img/u1.jpg" alt="LG 울트라기어 27GP850" loading="lazy" width="320" height="320"></div>
+  <div class="body">
+    <div class="meta"><span class="use u-game">게임</span><span class="spec-line">2021 · 무상 AS 대부분 만료</span></div>
+    <h3>LG 울트라기어 27GP850</h3>
+    <p class="desc">27 QHD 165Hz(OC 180) Nano IPS · DCI-P3 98% → 편집 보조 가능</p>
+    <p class="advice">1순위. 매물 많고 색역이 넓어 게임·편집 겸용. 시세 안정</p>
+    <div class="foot"><span><strong class="price">19~29만원</strong></span><span class="links"><a class="lnk" href="https://web.joongna.com/search/27GP850" target="_blank" rel="noopener">중고나라<span aria-hidden="true">↗</span></a><a class="lnk" href="https://m.bunjang.co.kr/search/products?q=27GP850" target="_blank" rel="noopener">번개장터<span aria-hidden="true">↗</span></a></span></div>
+  </div>
+</article><article class="card used">
+  <div class="thumb sm"><img src="img/u2.jpg" alt="LG 울트라기어 27GS85Q" loading="lazy" width="320" height="320"></div>
+  <div class="body">
+    <div class="meta"><span class="use u-game">게임</span><span class="spec-line">2024 · AS 잔여 가능</span></div>
+    <h3>LG 울트라기어 27GS85Q</h3>
+    <p class="desc">27 QHD 180~200Hz Nano IPS · DCI-P3 98%(추정)</p>
+    <p class="advice">27GP850 후속. AS가 남아 있다면 7만원 더 낼 가치</p>
+    <div class="foot"><span><strong class="price">27~30만원</strong></span><span class="links"><a class="lnk" href="https://web.joongna.com/search/27GS85Q" target="_blank" rel="noopener">중고나라<span aria-hidden="true">↗</span></a><a class="lnk" href="https://m.bunjang.co.kr/search/products?q=27GS85Q" target="_blank" rel="noopener">번개장터<span aria-hidden="true">↗</span></a></span></div>
+  </div>
+</article><article class="card used">
+  <div class="thumb sm"><img src="img/u3.jpg" alt="삼성 오디세이 G5 S27DG500" loading="lazy" width="320" height="320"></div>
+  <div class="body">
+    <div class="meta"><span class="use u-game">게임</span><span class="spec-line">2024 · AS 잔여 가능</span></div>
+    <h3>삼성 오디세이 G5 S27DG500</h3>
+    <p class="desc">27 QHD 180Hz IPS · sRGB 위주(추정)</p>
+    <p class="advice">가장 저렴한 게임용. 색역은 27GP850보다 낮음</p>
+    <div class="foot"><span><strong class="price">약 19만원</strong></span><span class="links"><a class="lnk" href="https://m.bunjang.co.kr/search/products?q=S27DG500" target="_blank" rel="noopener">번개장터<span aria-hidden="true">↗</span></a><a class="lnk" href="https://web.joongna.com/search/S27DG500" target="_blank" rel="noopener">중고나라<span aria-hidden="true">↗</span></a></span></div>
+  </div>
+</article><article class="card used">
+  <div class="thumb sm"><div class="noimg" role="img" aria-label="LG 울트라기어 27GP83B 이미지 없음"><span>이미지 없음</span><small>단종 · 중고 전용</small></div></div>
+  <div class="body">
+    <div class="meta"><span class="use u-game">게임</span><span class="spec-line">2021 · AS 만료</span></div>
+    <h3>LG 울트라기어 27GP83B</h3>
+    <p class="desc">27 QHD 165Hz IPS · sRGB 99%</p>
+    <p class="advice">27GP850보다 나은 점이 없어 같은 값이면 27GP850</p>
+    <div class="foot"><span><strong class="price">25~29만원</strong></span><span class="links"><a class="lnk" href="https://web.joongna.com/search/27GP83B" target="_blank" rel="noopener">중고나라<span aria-hidden="true">↗</span></a><a class="lnk" href="https://m.bunjang.co.kr/search/products?q=27GP83B" target="_blank" rel="noopener">번개장터<span aria-hidden="true">↗</span></a></span></div>
+  </div>
+</article><article class="card used">
+  <div class="thumb sm"><div class="noimg" role="img" aria-label="LG 울트라기어 27GL850 이미지 없음"><span>이미지 없음</span><small>단종 · 중고 전용</small></div></div>
+  <div class="body">
+    <div class="meta"><span class="use u-game">게임</span><span class="spec-line">2019 · AS 만료, 노후</span></div>
+    <h3>LG 울트라기어 27GL850</h3>
+    <p class="desc">27 QHD 144Hz Nano IPS · DCI-P3 98%</p>
+    <p class="advice">초저가. 노후로 패널 상태 편차가 커서 현장 점검 필수</p>
+    <div class="foot"><span><strong class="price">10~15만원</strong></span><span class="links"><a class="lnk" href="https://m.bunjang.co.kr/search/products?q=27GL850" target="_blank" rel="noopener">번개장터<span aria-hidden="true">↗</span></a><a class="lnk" href="https://web.joongna.com/search/27GL850" target="_blank" rel="noopener">중고나라<span aria-hidden="true">↗</span></a></span></div>
+  </div>
+</article><article class="card used">
+  <div class="thumb sm"><img src="img/u6.jpg" alt="Dell UltraSharp U2720Q" loading="lazy" width="320" height="320"></div>
+  <div class="body">
+    <div class="meta"><span class="use u-edit">편집</span><span class="spec-line">2020 · AS 만료</span></div>
+    <h3>Dell UltraSharp U2720Q</h3>
+    <p class="desc">27 4K 60Hz IPS · USB-C 90W · sRGB 99% · DCI-P3 95% · 공장 캘리브레이션</p>
+    <p class="advice">편집 1순위. U2723QE 직전 모델로 색 정확도 대비 최저가</p>
+    <div class="foot"><span><strong class="price">24~27만원</strong></span><span class="links"><a class="lnk" href="https://m.bunjang.co.kr/search/products?q=U2720Q" target="_blank" rel="noopener">번개장터<span aria-hidden="true">↗</span></a><a class="lnk" href="https://web.joongna.com/search/U2720Q" target="_blank" rel="noopener">중고나라<span aria-hidden="true">↗</span></a></span></div>
+  </div>
+</article><article class="card used">
+  <div class="thumb sm"><img src="img/u7.jpg" alt="LG 27UP850" loading="lazy" width="320" height="320"></div>
+  <div class="body">
+    <div class="meta"><span class="use u-edit">편집</span><span class="spec-line">2021 · AS 대부분 만료</span></div>
+    <h3>LG 27UP850</h3>
+    <p class="desc">27 4K 60Hz IPS · HDR400 · USB-C 96W · DCI-P3 95%</p>
+    <p class="advice">U2720Q 대안. LG 유상 수리 접근성 좋음</p>
+    <div class="foot"><span><strong class="price">27~33만원</strong></span><span class="links"><a class="lnk" href="https://m.bunjang.co.kr/search/products?q=27UP850" target="_blank" rel="noopener">번개장터<span aria-hidden="true">↗</span></a><a class="lnk" href="https://web.joongna.com/search/27UP850" target="_blank" rel="noopener">중고나라<span aria-hidden="true">↗</span></a></span></div>
+  </div>
+</article><article class="card used">
+  <div class="thumb sm"><div class="noimg" role="img" aria-label="BenQ PD2720U 이미지 없음"><span>이미지 없음</span><small>단종 · 중고 전용</small></div></div>
+  <div class="body">
+    <div class="meta"><span class="use u-edit">편집</span><span class="spec-line">2019 · AS 만료</span></div>
+    <h3>BenQ PD2720U</h3>
+    <p class="desc">27 4K 60Hz IPS · 썬더볼트3 · sRGB·Rec.709 100% · 캘리브레이션 리포트</p>
+    <p class="advice">영상 편집(Rec.709) 특화. 매물이 적음</p>
+    <div class="foot"><span><strong class="price">약 25만원</strong></span><span class="links"><a class="lnk" href="https://m.bunjang.co.kr/search/products?q=pd2720u" target="_blank" rel="noopener">번개장터<span aria-hidden="true">↗</span></a><a class="lnk" href="https://web.joongna.com/search/PD2720U" target="_blank" rel="noopener">중고나라<span aria-hidden="true">↗</span></a></span></div>
+  </div>
+</article><article class="card used">
+  <div class="thumb sm"><div class="noimg" role="img" aria-label="LG 27UL850 이미지 없음"><span>이미지 없음</span><small>단종 · 중고 전용</small></div></div>
+  <div class="body">
+    <div class="meta"><span class="use u-edit">편집</span><span class="spec-line">2019 · AS 만료</span></div>
+    <h3>LG 27UL850</h3>
+    <p class="desc">27 4K 60Hz IPS · HDR400 · USB-C 60W · sRGB 99%</p>
+    <p class="advice">가성비 4K. 색역은 sRGB 수준</p>
+    <div class="foot"><span><strong class="price">약 22만원</strong></span><span class="links"><a class="lnk" href="https://web.joongna.com/search/27UL850" target="_blank" rel="noopener">중고나라<span aria-hidden="true">↗</span></a><a class="lnk" href="https://m.bunjang.co.kr/search/products?q=27UL850" target="_blank" rel="noopener">번개장터<span aria-hidden="true">↗</span></a></span></div>
+  </div>
+</article><article class="card used">
+  <div class="thumb sm"><img src="img/u10.jpg" alt="Dell S2721QS" loading="lazy" width="320" height="320"></div>
+  <div class="body">
+    <div class="meta"><span class="use u-edit">편집</span><span class="spec-line">2020 · AS 만료</span></div>
+    <h3>Dell S2721QS</h3>
+    <p class="desc">27 4K 60Hz IPS · sRGB 99% · 캘리브레이션 없음</p>
+    <p class="advice">가장 저렴한 4K. 스탠드 높이 조절 제한</p>
+    <div class="foot"><span><strong class="price">약 18만원</strong></span><span class="links"><a class="lnk" href="https://web.joongna.com/search/S2721QS" target="_blank" rel="noopener">중고나라<span aria-hidden="true">↗</span></a><a class="lnk" href="https://m.bunjang.co.kr/search/products?q=S2721QS" target="_blank" rel="noopener">번개장터<span aria-hidden="true">↗</span></a></span></div>
+  </div>
+</article><article class="card used">
+  <div class="thumb sm"><img src="img/m8.jpg" alt="Dell UltraSharp U2723QE" loading="lazy" width="320" height="320"></div>
+  <div class="body">
+    <div class="meta"><span class="use u-edit">편집(상위)</span><span class="spec-line">2022 · 델 3년 AS 잔여 가능</span></div>
+    <h3>Dell UltraSharp U2723QE</h3>
+    <p class="desc">27 4K 60Hz IPS Black · DCI-P3 98% · 2000:1</p>
+    <p class="advice">2대를 넣으면 게임용은 초저가로 타협해야 함</p>
+    <div class="foot"><span><strong class="price">40~50만원</strong></span><span class="links"><a class="lnk" href="https://web.joongna.com/search/U2723QE" target="_blank" rel="noopener">중고나라<span aria-hidden="true">↗</span></a><a class="lnk" href="https://m.bunjang.co.kr/search/products?q=U2723QE" target="_blank" rel="noopener">번개장터<span aria-hidden="true">↗</span></a></span></div>
+  </div>
+</article></div>
+  <div class="two">
+    <div class="panel"><h3 class="sec">중고 구매 체크리스트</h3><ul class="kv"><li><b>화면 점검</b><span>흰색·검정·빨강·초록·파랑 전체 화면으로 불량화소·빛샘·얼룩 확인</span></li><li><b>주사율</b><span>게임용은 PC에 연결해 165Hz 이상 설정되는지 확인(DP 케이블 포함 여부)</span></li><li><b>편집용</b><span>USB-C·DP 입력 정상, 흰 화면 가장자리가 누렇게 뜨지 않는지</span></li><li><b>구성품</b><span>정품 스탠드·전원 어댑터·DP 케이블 유무(없으면 2~3만원 추가)</span></li><li><b>AS</b><span>영수증·시리얼로 무상 기간 확인. 2019~2021년식은 대부분 만료</span></li><li><b>거래</b><span>직거래 우선, 택배는 안전결제만. 시세는 게시가 기준이라 1~3만원 협상 여지</span></li><li><b>OLED 중고</b><span>사용시간과 회색 화면 번인 사진 확인, 번인 보증 잔여 기간 확인</span></li></ul></div>
+    <div class="panel"><h3 class="sec">패널·연결 판단 기준</h3><ul class="kv"><li><b>OLED (WOLED · QD-OLED)</b><span>응답 0.03ms, 무한 명암비, HDR 강점. 작업표시줄·타임라인 같은 고정 화면은 번인 위험. QD-OLED는 색역이 넓고 글로시, WOLED는 무광이라 반사가 적음</span></li><li><b>IPS · IPS Black</b><span>번인 없음, 색 정확도와 균일성 우수, 장시간 편집에 안전. 명암비 1000:1(IPS Black 2000~3000:1)</span></li><li><b>RTX 5070 Ti 출력</b><span>DP 2.1b ×3 + HDMI 2.1b ×1. DP 2.1 모니터는 압축 없이 4K 240Hz 10bit, DP 1.4 모니터도 DSC로 4K 240Hz 가능</span></li><li><b>프리미어 4K HEVC 10bit</b><span>10bit 표시, DCI-P3 95% 이상, 공장 캘리브레이션 권장. 정밀 색보정이 목적이면 IPS 편집 모니터를 기준 화면으로</span></li></ul></div>
+  </div>
+</section>
+<section id="network" class="view" aria-labelledby="net-h" hidden>
+  <div class="intro">
+    <div>
+      <p class="eyebrow">PC 2대 + NAS 연결</p>
+      <h2 id="net-h">광랜선 · 공유기</h2>
+      <p class="lead">거실 공유기는 TV 쪽에 그대로 두고, PC 쪽 벽 랜 단자에 스위칭 허브와 AP 모드 공유기를 연결하는 구성입니다.</p>
+    </div>
+    <dl class="totals">
+      <div class="t-main"><dt>필수 품목 합계 (배송비 포함 추정)</dt><dd>약 84,620원</dd></div>
+    </dl>
+  </div>
+  <figure class="diagram" aria-label="연결 구성도">
+<svg viewBox="0 0 640 250" role="img" aria-labelledby="dg-t"><title id="dg-t">벽 랜 단자에서 스위칭 허브로, 허브에서 PC 2대와 NAS, AP 모드 공유기로 연결</title>
+<g class="dg-box"><rect x="10" y="95" width="120" height="56" rx="8"/><text x="70" y="119">벽 랜 단자</text><text x="70" y="138" class="dg-s">거실 공유기 경유</text></g>
+<g class="dg-box hub"><rect x="200" y="95" width="130" height="56" rx="8"/><text x="265" y="119">H8005</text><text x="265" y="138" class="dg-s">1G 5포트 허브</text></g>
+<g class="dg-box"><rect x="420" y="8" width="200" height="44" rx="8"/><text x="520" y="35">PC 1</text></g>
+<g class="dg-box"><rect x="420" y="66" width="200" height="44" rx="8"/><text x="520" y="93">PC 2</text></g>
+<g class="dg-box"><rect x="420" y="124" width="200" height="44" rx="8"/><text x="520" y="151">NAS</text></g>
+<g class="dg-box ap"><rect x="420" y="182" width="200" height="56" rx="8"/><text x="520" y="206">AX3000SM</text><text x="520" y="225" class="dg-s">AP 모드 · 무선</text></g>
+<g class="dg-line"><path d="M130 123 H200"/><path d="M330 123 C375 123 375 30 420 30"/><path d="M330 123 C375 123 375 88 420 88"/><path d="M330 123 C375 123 375 146 420 146"/><path d="M330 123 C375 123 375 210 420 210"/></g>
+<text x="165" y="114" class="dg-s">CAT6A</text>
+</svg>
+<figcaption>PC↔NAS 전송은 허브 안에서 처리되어 벽 배선 속도와 상관없습니다.</figcaption>
+</figure>
+  <h3 class="sec">구매 목록</h3>
+  <div class="grid"><article class="card">
+  <div class="thumb"><img src="img/ax3000sm.jpg" alt="ipTIME AX3000SM (블랙)" loading="lazy" width="320" height="320"></div>
+  <div class="body">
+    <div class="meta"><span class="cat">공유기</span><span class="spec-line">쿠팡</span></div>
+    <h3>ipTIME AX3000SM (블랙)</h3>
+    <p class="desc">Wi-Fi 6 AX3000 · WAN 1G + LAN 1G×4</p>
+    <p class="note">AP 모드로 PC 쪽 무선용. 화이트 59,900원. 근거리 무선 약 700~900Mbps(추정)</p>
+    <p class="calc">58,900원 × 1</p>
+    <div class="foot"><strong class="price">58,900원</strong><span class="links"><a class="btn" href="https://www.coupang.com/vp/products/8551288988" target="_blank" rel="noopener">쿠팡<span aria-hidden="true">↗</span></a><a class="lnk" href="https://prod.danawa.com/info/?pcode=52066475" target="_blank" rel="noopener">다나와 56,770원~<span aria-hidden="true">↗</span></a></span></div>
+  </div>
+</article><article class="card">
+  <div class="thumb"><img src="img/h8005.jpg" alt="ipTIME H8005" loading="lazy" width="320" height="320"></div>
+  <div class="body">
+    <div class="meta"><span class="cat">스위칭 허브</span><span class="spec-line">쿠팡</span></div>
+    <h3>ipTIME H8005</h3>
+    <p class="desc">1G 5포트 · 8.4×5.2×2.6cm</p>
+    <p class="note">PC 2대·NAS를 공유기와 분리해 공유기를 재부팅해도 PC↔NAS 연결 유지</p>
+    <p class="calc">13,400원 × 1</p>
+    <div class="foot"><strong class="price">13,400원</strong><span class="links"><a class="btn" href="https://www.coupang.com/vp/products/8527100141" target="_blank" rel="noopener">쿠팡<span aria-hidden="true">↗</span></a><a class="lnk" href="https://prod.danawa.com/info/?pcode=68686271" target="_blank" rel="noopener">다나와 11,900원~<span aria-hidden="true">↗</span></a></span></div>
+  </div>
+</article><article class="card">
+  <div class="thumb"><img src="img/lsp.jpg" alt="LANSTARplus CAT.6A UTP 2m" loading="lazy" width="320" height="320"></div>
+  <div class="body">
+    <div class="meta"><span class="cat">랜선</span><span class="spec-line">다나와 최저</span></div>
+    <h3>LANSTARplus CAT.6A UTP 2m</h3>
+    <p class="desc">LSP-7UTP · 2m</p>
+    <p class="note">벽 단자→스위치, 스위치→PC1·PC2. 길이는 실측 후 조정</p>
+    <p class="calc">1,640원 × 3</p>
+    <div class="foot"><strong class="price">4,920원</strong><span class="links"><a class="btn" href="https://prod.danawa.com/info/?pcode=16901096" target="_blank" rel="noopener">다나와<span aria-hidden="true">↗</span></a></span></div>
+  </div>
+</article><article class="card">
+  <div class="thumb"><img src="img/lsp.jpg" alt="LANSTARplus CAT.6A UTP 1m" loading="lazy" width="320" height="320"></div>
+  <div class="body">
+    <div class="meta"><span class="cat">랜선</span><span class="spec-line">다나와 최저</span></div>
+    <h3>LANSTARplus CAT.6A UTP 1m</h3>
+    <p class="desc">LSP-7UTP · 1m</p>
+    <p class="note">스위치→NAS, 스위치→공유기</p>
+    <p class="calc">1,100원 × 2</p>
+    <div class="foot"><strong class="price">2,200원</strong><span class="links"><a class="btn" href="https://prod.danawa.com/info/?pcode=16901090" target="_blank" rel="noopener">다나와<span aria-hidden="true">↗</span></a></span></div>
+  </div>
+</article><article class="card">
+  <div class="thumb"><img src="img/lsp.jpg" alt="LANSTARplus CAT.6A UTP 3m" loading="lazy" width="320" height="320"></div>
+  <div class="body">
+    <div class="meta"><span class="cat">랜선</span><span class="spec-line">다나와 최저</span></div>
+    <h3>LANSTARplus CAT.6A UTP 3m</h3>
+    <p class="desc">LSP-7UTP · 3m</p>
+    <p class="note">예비. 배송비는 한 판매처 일괄 주문 기준(추정)</p>
+    <p class="calc">2,200원 × 1 + 배송 3,000원</p>
+    <div class="foot"><strong class="price">5,200원</strong><span class="links"><a class="btn" href="https://prod.danawa.com/info/?pcode=16901105" target="_blank" rel="noopener">다나와<span aria-hidden="true">↗</span></a></span></div>
+  </div>
+</article></div>
+  <div class="two">
+    <div class="panel"><h3 class="sec">판단 근거</h3><ul class="kv"><li><b>인터넷 속도</b><span><em>1G 인터넷 기준</em> 벽 단자 1G 연결로 요금제 속도를 모두 수용. 2.5G 장비는 필요 없음</span></li><li><b>거실 공유기</b><span><em>그대로 유지</em> TV에 연결된 기존 공유기가 인터넷 연결을 계속 담당</span></li><li><b>PC 쪽 공유기</b><span><em>AP 모드로 1대 추가</em> 공유기 기능은 끄고 무선·유선 연결만 넓힘. 이중 NAT 없음</span></li><li><b>PC ↔ NAS</b><span><em>스위칭 허브에서 직접 처리</em> PC와 NAS 사이 전송은 벽 배선을 거치지 않고 허브 안에서 처리</span></li></ul></div>
+    <div class="panel"><h3 class="sec">연결·설치 순서</h3><ol class="steps"><li>벽 랜 단자 → H8005 스위칭 허브</li><li>H8005 → PC1 · PC2 · NAS · AX3000SM의 LAN 포트 (5포트 모두 사용)</li><li>AX3000SM 관리 페이지(192.168.0.1)에서 펌웨어 최신화 → 인터넷 설정에서 허브/AP 모드 선택</li><li>AX3000SM의 남은 LAN 포트 3개는 추가 유선 기기용</li><li>구매 전 벽 단자와 설치 위치 사이 거리를 재고, 2m가 부족하면 3m·5m로 변경</li></ol></div>
+  </div>
+</section>
+</main>
+<footer class="foot-note wrap">
+  <p>가격은 조회 시점의 검색 가격이며 실시간으로 바뀝니다. 중고 시세는 판매 완료가가 아니라 게시가 범위입니다. '추정'·'미확인' 표시는 확인하지 못한 값입니다.</p>
+  <p>제품 이미지 출처: 다나와 · 컴퓨존 상품 페이지. 구매·결제는 각 판매처에서 직접 진행하세요.</p>
+</footer>
+<script>
+(function(){
+  var views=["pc","monitor","network"];
+  function show(){
+    var h=(location.hash||"").replace("#","");
+    if(views.indexOf(h)<0) h="pc";
+    views.forEach(function(v){
+      document.getElementById(v).hidden=(v!==h);
+      var a=document.querySelector('nav.tabs a[href="#'+v+'"]');
+      if(a){ if(v===h) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); }
+    });
+  }
+  document.querySelectorAll("nav.tabs a").forEach(function(a){
+    a.addEventListener("click",function(ev){
+      ev.preventDefault();
+      var id=a.getAttribute("href").slice(1);
+      if(location.hash!=="#"+id){ location.hash=id; } else { show(); }
+      window.scrollTo(0,0);
+    });
+  });
+  window.addEventListener("hashchange",show);
+  show();
+  var btns=document.querySelectorAll(".filter button");
+  btns.forEach(function(b){
+    b.addEventListener("click",function(){
+      var f=b.getAttribute("data-f");
+      btns.forEach(function(x){var on=x===b;x.classList.toggle("on",on);x.setAttribute("aria-pressed",on?"true":"false");});
+      document.querySelectorAll("#mon-grid .card").forEach(function(c){c.hidden=!(f==="all"||c.getAttribute("data-use")===f);});
+    });
+  });
+})();
+</script>
+</body>
+</html>
